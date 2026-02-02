@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoDelivery - Aaduram</title>
+    <style>
+        :root { --royal-blue: #002366; --white: #ffffff; }
+        body { font-family: Arial, sans-serif; background: #f4f4f4; color: var(--royal-blue); margin: 0; padding: 20px; }
+        .container { background: var(--white); padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        h2 { text-align: center; color: var(--royal-blue); }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+        input, textarea, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .btn { background: var(--royal-blue); color: var(--white); border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 18px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+        .gps-btn { background: #28a745; margin-top: 10px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚀 GoDelivery</h2>
+    
+    <label>आपका नाम</label>
+    <input type="text" id="name" placeholder="अपना नाम लिखें">
+
+    <label>सामान की लिस्ट (Demands)</label>
+    <textarea id="list" rows="4" placeholder="क्या-क्या मंगवाना है?"></textarea>
+
+    <label>डिलीवरी कहाँ करनी है?</label>
+    <select id="addressType" onchange="toggleAddress()">
+        <option value="saved">मेरे पुराने पते पर</option>
+        <option value="new">नए पते पर भेजें</option>
+    </select>
+
+    <div id="newAddressBox" class="hidden">
+        <label>नया पता और लैंडमार्क</label>
+        <textarea id="newAddress" placeholder="गली नंबर, मकान नंबर, लैंडमार्क लिखें"></textarea>
+    </div>
+
+    <button class="btn gps-btn" onclick="getLocation()">📍 अपनी लोकेशन शेयर करें</button>
+    <p id="locationStatus" style="font-size: 12px; color: green;"></p>
+
+    <button class="btn" onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
+</div>
+
+<script>
+    let userLocation = "Location not shared";
+
+    function toggleAddress() {
+        let type = document.getElementById('addressType').value;
+        document.getElementById('newAddressBox').classList.toggle('hidden', type === 'saved');
+    }
+
+    function getLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                userLocation = `https://www.google.com/maps?q=${position.coords.latitude},${position.coords.longitude}`;
+                document.getElementById('locationStatus').innerText = "✅ लोकेशन मिल गई!";
+            });
+        } else { alert("GPS support नहीं है।"); }
+    }
+
+    function sendOrder() {
+        let name = document.getElementById('name').value;
+        let list = document.getElementById('list').value;
+        let addrType = document.getElementById('addressType').value;
+        let finalAddr = addrType === 'new' ? document.getElementById('newAddress').value : "Saved Address";
+        
+        let message = `*नया ऑर्डर (GoDelivery)*%0A%0A*नाम:* ${name}%0A*लिस्ट:* ${list}%0A*पता:* ${finalAddr}%0A*लोकेशन:* ${userLocation}`;
+        
+        // अपना WhatsApp नंबर यहाँ डालें
+        window.open(`https://wa.me/919521184804?text=${message}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
